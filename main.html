@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+        <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=1200px">
+                <title>To-Do List</title>
+                <link rel='stylesheet' href="./style.css">
+        </head>
+
+        <body>
+                <div class="container">
+                        <form id="taskForm">
+                                <input type="text" id="newtask" placeholder="Add a new task..." required>
+                                <button type="submit" class="btn">ADD</button>
+                        </form>
+                </div>
+
+                <div class="box">
+                        <h2 id="title">Tasks</h2>
+                        <ul id="tasklist"></ul>
+                </div>
+
+                <script>
+                        const taskList = document.getElementById("tasklist");
+                        const taskForm = document.getElementById("taskForm");
+                        const newTaskInput = document.getElementById("newtask");
+
+                        async function getTasks() {
+                                try {
+                                        let res = await fetch("/api/tasks");
+                                        if (res.status === 401) {
+                                                window.location.href = "/login";
+                                                return;
+                                        }
+                                        let tasks = await res.json();
+                                        taskList.innerHTML = "";
+
+                                        tasks.forEach(t => {
+                                                renderTask(t);
+                                        });
+                                } catch (err) {
+                                        console.error(err);
+                                }
+                        }
+
+                        function renderTask(taskObj) {
+                                const li = document.createElement("li");
+                                li.dataset.id = taskObj.id;
+
+                                const checkBtn = document.createElement("button");
+                                checkBtn.type = "button";
+                                checkBtn.classList.add("check");
+                                if (taskObj.completed) {
+                                        checkBtn.classList.add("active");
+                                }
+
+                                const taskSpan = document.createElement("span");
+                                taskSpan.classList.add("task-text");
+                                taskSpan.textContent = taskObj.task;
+                                if (taskObj.completed) {
+                                        taskSpan.classList.add("completed");
+                                }
+
+                                const deleteBtn = document.createElement("button");
+                                deleteBtn.type = "button";
+                                deleteBtn.classList.add("delete-btn");
+                                deleteBtn.innerHTML = `
+                                        <svg class="trash-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="3 6 5 6 21 6"></polyline>
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                                        </svg>
+                                `;
+
+                                checkBtn.addEventListener("click", async () => {
+                                        const newStatus = !checkBtn.classList.contains("active");
+                                        try {
+                                                let res = await fetch(`/api/tasks/${taskObj.id}`, {
+                                                        method: "PUT",
+                                                        headers: { "Content-Type": "application/json" },
+                                                        body: JSON.stringify({ completed: newStatus })
+                                                });
+
+                                                if (res.ok) {
+                                                        checkBtn.classList.toggle("active");
+                                                        taskSpan.classList.toggle("completed");
+                                                } else if (res.status === 401) {
+                                                        window.location.href = "/login";
+                                                }
+                                        } catch (err) {
+                                                console.error(err);
+                                        }
+                                });
+
+                                li.append(checkBtn, taskSpan, deleteBtn);
+                                taskList.appendChild(li);
+                        }
+
+                        taskForm.addEventListener("submit", async (e) => {
+                                e.preventDefault();
+                                const taskText = newTaskInput.value.trim();
+                                if (!taskText) return;
+
+                                try {
+                                        let res = await fetch("/api/tasks", {
+                                                method: "POST",
+                                                headers: { "Content-Type": "application/json" },
+                                                body: JSON.stringify({ task: taskText })
+                                        });
+
+                                        if (res.ok) {
+                                                newTaskInput.value = "";
+                                                getTasks();
+                                        } else if (res.status === 401) {
+                                                window.location.href = "/login";
+                                        }
+                                } catch (err) {
+                                        console.error(err);
+                                }
+                        });
+
+                        taskList.addEventListener("click", async (e) => {
+                                const deleteBtn = e.target.closest(".delete-btn");
+                                if (!deleteBtn) return;
+
+                                const parentLi = deleteBtn.closest("li");
+                                const taskId = parentLi.dataset.id;
+
+                                try {
+                                        let res = await fetch(`/api/tasks/${taskId}`, {
+                                                method: "DELETE"
+                                        });
+
+                                        if (res.ok) {
+                                                parentLi.remove();
+                                        } else if (res.status === 401) {
+                                                window.location.href = "/login";
+                                        }
+                                } catch (err) {
+                                        console.error(err);
+                                }
+                        });
+
+                        getTasks();
+                </script>
+        </body>
+</html>
+

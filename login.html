@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+        <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=1200px;">
+                <title>Login Page</title>
+                <link rel="stylesheet" href="./loginstyle.css">
+        </head>
+
+        <body>
+                <h1>Add an account</h1>
+                <form class="box" id="diva">
+                        <label for="username">Enter Your Username</label>
+                        <input type="text" id="username" required><br><br>
+                        <label for="password">Enter Your Password</label>
+                        <input type="password" id="password" minlength="8" required><br><br>
+                        <button class="btn btn-dark" type="submit">Submit</button>
+                </form>
+
+                <script>
+                        let btn = document.querySelector("button");
+
+                        btn.addEventListener("click", async (e) => {
+                                e.preventDefault();
+
+                                let name = document.getElementById("username").value.trim();
+                                let password = document.getElementById("password").value.trim();
+
+                                if (!name || !password) {
+                                        alert("Please fill in all fields.");
+                                        return;
+                                }
+
+                                if (password.length < 8) {
+                                        alert("Password must be at least 8 characters long.");
+                                        return;
+                                }
+
+                                try {
+                                        let checkData = { exists: false };
+                                        try {
+                                                const checkRes = await fetch("/api/check", {
+                                                        method: "POST",
+                                                        headers: { "Content-Type": "application/json" },
+                                                        body: JSON.stringify({ username: name })
+                                                });
+                                                if (checkRes.ok) {
+                                                        checkData = await checkRes.json();
+                                                }
+                                        } catch (e) {
+                                                checkData = { exists: false };
+                                        }
+
+                                        const endpoint = checkData.exists ? "/api/login" : "/api/register";
+
+                                        if (endpoint === "/api/register") {
+                                                if (confirm("Wanna create this account?")) {
+                                                        const authRes = await fetch("/api/register", {
+                                                                method: "POST",
+                                                                headers: { "Content-Type": "application/json" },
+                                                                body: JSON.stringify({ username: name, password: password })
+                                                        });
+                                                        const authData = await authRes.json();
+
+                                                        if (!authRes.ok) {
+                                                                alert(authData.message || "Error registering");
+                                                        } else {
+                                                                window.location.href = "/";
+                                                        }
+                                                }
+                                        } else {
+                                                const authRes = await fetch("/api/login", {
+                                                        method: "POST",
+                                                        headers: { "Content-Type": "application/json" },
+                                                        body: JSON.stringify({ username: name, password: password })
+                                                });
+                                                const authData = await authRes.json();
+
+                                                if (!authRes.ok) {
+                                                        alert(authData.message || "Invalid credentials");
+                                                } else {
+                                                        window.location.href = "/";
+                                                }
+                                        }
+
+                                } catch (error) {
+                                        console.error("Network or Server error:", error);
+                                        alert("An error occurred while connecting to the server. Please try again!");
+                                }
+                        });
+                </script>
+        </body>
+</html>
+

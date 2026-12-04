@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "username": "RDJ39",
+      "password": "12345678911q"
+    },
+    {
+      "username": "Ksjjs",
+      "password": "12345678911q"
+    }
+  ],
+  "sessions": [
+    {
+      "sessionId": "hCuPj-peA_rivaR0n45WJ2E39AqvSlsA",
+      "username": "RDJ39",
+      "tasks": [
+        {
+          "id": 1796403238192,
+          "task": "Jsjwjwj",
+          "completed": true
+        },
+        {
+          "id": 1796403241142,
+          "task": "Kdkwjek",
+          "completed": false
+        },
+        {
+          "id": 1796403243759,
+          "task": "Iqhwjwj",
+          "completed": false
+        }
+      ]
+    },
+    {
+      "sessionId": "hCuPj-peA_rivaR0n45WJ2E39AqvSlsA",
+      "username": "Ksjjs",
+      "tasks": []
+    }
+  ]
+}
